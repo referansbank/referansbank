@@ -35,7 +35,7 @@ footer{border-top:1px solid var(--line);margin-top:35px;padding:28px 0;color:var
 <div class="card"><span class="tag purple">02</span><h3>Borsa Bonusu</h3><p>Yeni kullanıcı kampanyaları ve işlem görevleri.</p></div>
 <div class="card"><span class="tag">03</span><h3>Referans</h3><p>Davet kodu ve arkadaşını getir kampanyaları.</p></div>
 <div class="card"><span class="tag purple">04</span><h3>Airdrop</h3><p>Görev, puan ve topluluk etkinliği duyuruları.</p></div></div></section>
-<section id="topluluk"><div class="telegram"><div><div class="eyebrow">Topluluğa katıl</div><h2>Yeni fırsatlardan haberdar ol.</h2><p>Telegram topluluğumuzun bağlantısını yönetim panelinden ekleyebilirsin.</p></div><a class="btn" href="#" id="telegramLink">Telegram bağlantısı ekle</a></div></section>
+<section id="topluluk"><div class="telegram"><div><div class="eyebrow">Topluluğa katıl</div><h2>Yeni fırsatlardan haberdar ol.</h2><p>Telegram topluluğumuza katıl, YouTube kanalımızı takip et.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#" id="telegramLink">Telegram bağlantısı ekle</a><a class="btn" href="#" id="youtubeLink" style="background:#ff2d2d;color:#fff">YouTube bağlantısı ekle</a></div></div></section>
 </main>
 <footer><div class="wrap foot"><div><b style="color:var(--text)">REFERANSBANK</b><div>Kripto fırsatları ve kampanya duyuruları.</div></div><div>© <span id="year"></span> ReferansBank</div></div><div class="wrap disclaimer">Risk uyarısı: Kripto varlıklar yüksek risk içerir. Kampanya koşulları, uygunluk ve ödüller ilgili platform tarafından değiştirilebilir. Katılmadan önce resmî şartları kontrol edin. Referans bağlantıları bulunabilir; bu durum açıkça belirtilmelidir. Bu site yatırım tavsiyesi vermez.</div></footer>
 <script>
@@ -55,5 +55,6 @@ function safeUrl(s){try{const u=new URL(s,location.href);return ["http:","https:
 document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");render(b.dataset.filter)});
 document.getElementById("year").textContent=new Date().getFullYear();
 const tg=localStorage.getItem("rb_telegram");if(tg){const a=document.getElementById("telegramLink");a.href=safeUrl(tg);a.textContent="Telegram'a katıl ↗";a.target="_blank"}
+const yt=localStorage.getItem("rb_youtube");if(yt){const a=document.getElementById("youtubeLink");a.href=safeUrl(yt);a.textContent="YouTube'da takip et ↗";a.target="_blank"}
 render();
 </script></body></html>
