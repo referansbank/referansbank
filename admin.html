@@ -41,7 +41,7 @@ $("clear").onclick=clearForm;$("saveTelegram").onclick=()=>{let v=$("telegram").
 $("telegram").value=localStorage.getItem("rb_telegram")||"";draw();
 $("saveYoutube").onclick=()=>{let v=$("youtube").value.trim();if(v&&!/^https:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\//i.test(v)){alert("Lütfen geçerli bir YouTube bağlantısı gir.");return}localStorage.setItem("rb_youtube",v);alert("Bağlantı bu tarayıcıya kaydedildi.")};
 $("youtube").value=localStorage.getItem("rb_youtube")||"";
-const API="https://api.github.com/repos/reloaded2023/referansbank/contents/kampanyalar.json";
+const API="https://api.github.com/repos/referansbank/referansbank/contents/kampanyalar.json";
 $("token").value=localStorage.getItem("rb_token")||"";
 $("forget").onclick=()=>{localStorage.removeItem("rb_token");$("token").value="";$("status").textContent="Anahtar silindi."};
 $("push").onclick=async()=>{const t=$("token").value.trim(),st=$("status");if(!t){st.textContent="Önce GitHub anahtarını yapıştır.";return}reload();if(!data.length&&!confirm("Listede kampanya yok. Sitedeki tüm kampanyalar silinsin mi?"))return;$("push").disabled=true;st.textContent="Yayınlanıyor...";
