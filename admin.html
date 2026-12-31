@@ -18,7 +18,7 @@ data.forEach(x=>{if(x.category==="Borsa bonusu")x.category="Borsa Bonusu";if(x.c
 data=data.filter(x=>!((!x.url||x.url==="#")&&["Yeni Üye banka bonusu","Yeni Üye borsa bonusu","Görev tabanlı airdrop","Arkadaşını davet et"].includes(x.title)));
 data.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));
 const $=id=>document.getElementById(id);
-function reload(){const v=localStorage.getItem("rb_campaigns");if(v)data=JSON.parse(v)}
+function reload(){const v=localStorage.getItem("rb_campaigns");if(v)data=JSON.parse(v).filter(x=>x.url&&x.url!=="#"||!["Yeni Üye banka bonusu","Yeni Üye borsa bonusu","Görev tabanlı airdrop","Arkadaşını davet et"].includes(x.title))}
 window.addEventListener("storage",()=>{reload();draw()});
 function persist(){data.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));localStorage.setItem("rb_campaigns",JSON.stringify(data));draw()}
 function draw(){$("list").innerHTML=data.length?data.map((x,i)=>`<div class="item"><div><b>${escapeHtml(x.title)}</b><span class="muted">${escapeHtml(x.category)} · ${escapeHtml(x.description)}</span></div><div><button class="btn secondary" onclick="edit(${i})">Düzenle</button> <button class="btn danger" onclick="removeItem(${i})">Sil</button></div></div>`).join(""):'<p>Henüz kayıt yok.</p>'}
