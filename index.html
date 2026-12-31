@@ -43,6 +43,7 @@ html{scroll-behavior:smooth}section{scroll-margin-top:80px}#campaigns{grid-templ
 @media(max-width:900px){.tools{grid-template-columns:1fr 1fr}}@media(max-width:520px){.tools{grid-template-columns:1fr}}
 .brand{display:flex;align-items:center}.brand img{margin-right:9px}
 #campaigns .shot{display:block;width:100%;height:auto;margin-top:12px;border-radius:10px}
+#campaigns .more{display:block;width:100%;margin-top:12px;padding:9px;border-radius:10px;border:1px solid #a78bfa;background:#3b2a6b;color:#fff;font-weight:800;text-decoration:none}#campaigns .more::after{content:" ▼"}#campaigns .more.open{background:#c62835;border-color:#ff6b75}#campaigns .more.open::after{content:" ▲"}
 </style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="logo.png" alt="" width="42" height="42">REFERANS<span>BANK</span></a><nav><a href="#kampanyalar">Kampanyalar</a><a href="#araclar">Araçlar</a><a href="#kategoriler">Kategoriler</a><a href="#topluluk">Topluluk</a></nav><a class="btn" href="#kampanyalar">Fırsatları keşfet</a></div></header>
@@ -77,7 +78,7 @@ campaigns.forEach(x=>{if(x.category==="Borsa bonusu")x.category="Borsa Bonusu";i
 campaigns=campaigns.filter(x=>!((!x.url||x.url==="#")&&["Yeni Üye banka bonusu","Yeni Üye borsa bonusu","Görev tabanlı airdrop","Arkadaşını davet et"].includes(x.title)));
 campaigns.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));
 function render(filter="Tümü"){const root=document.getElementById("campaigns");const list=campaigns.filter(x=>filter==="Tümü"||x.category===filter);root.innerHTML=list.length?list.map(x=>`<article class="card"><span class="tag ${x.category==="Airdrop"?"purple":""}">${esc(x.category)}</span>${/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x.image||"")?`<img class="shot" src="${x.image}" alt="" loading="lazy">`:""}<h3>${esc(x.title)}</h3><p class="clamp">${esc(x.description)}</p><button type="button" class="more">Devamını oku</button><div class="card-foot"><small>${x.sponsored?"Referans / sponsor bağlantısı": "Kampanya duyurusu"}</small><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.label||"İncele")} ↗</a></div></article>`).join(""):'<div class="empty">Bu kategoride henüz fırsat yok.</div>'}
-function setupMore(){document.querySelectorAll("#campaigns .card").forEach(c=>{const p=c.querySelector("p"),b=c.querySelector(".more");if(p.scrollHeight<=p.clientHeight+1){b.remove();return}b.onclick=()=>{b.textContent=p.classList.toggle("clamp")?"Devamını oku":"Kapat"}})}
+function setupMore(){document.querySelectorAll("#campaigns .card").forEach(c=>{const p=c.querySelector("p"),b=c.querySelector(".more");if(p.scrollHeight<=p.clientHeight+1){b.remove();return}b.onclick=()=>{const kapali=p.classList.toggle("clamp");b.textContent=kapali?"Devamını oku":"Kapat";b.classList.toggle("open",!kapali)}})}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeUrl(s){try{const u=new URL(s,location.href);return ["http:","https:"].includes(u.protocol)?u.href:"#"}catch{return "#"}}
 document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");render(b.dataset.filter);setupMore()});
