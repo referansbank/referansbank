@@ -21,13 +21,20 @@ section{padding:34px 0}.section-head{display:flex;justify-content:space-between;
 footer{border-top:1px solid var(--line);margin-top:35px;padding:28px 0;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .disclaimer{margin-top:14px;max-width:850px}
 @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding-top:50px}.grid{grid-template-columns:1fr}.telegram{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}}
+#campaigns{align-items:start}#campaigns .card p{white-space:pre-line;overflow-wrap:anywhere}#campaigns .card p.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.more{background:none;border:0;padding:6px 0 0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+html{scroll-behavior:smooth}section{scroll-margin-top:80px}#campaigns{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+#search{width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#101725;color:var(--text);font:inherit}
+#campaigns .card-foot{flex-direction:column;align-items:stretch;gap:10px}#campaigns .card-foot a{display:block;text-align:center;padding:10px;border-radius:10px;background:#15372c;border:1px solid #267b59}
+#kategoriler .card{cursor:pointer}
+@media(max-width:760px){.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.filter{white-space:nowrap}#kategoriler .grid{grid-template-columns:1fr 1fr;gap:10px}#kategoriler .card{padding:14px}}
 </style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#">REFERANS<span>BANK</span></a><nav><a href="#kampanyalar">Kampanyalar</a><a href="#kategoriler">Kategoriler</a><a href="#topluluk">Topluluk</a></nav><a class="btn" href="#kampanyalar">Fırsatları keşfet</a></div></header>
 <main class="wrap">
 <div class="hero"><div><div class="eyebrow">Kripto fırsatlarının buluşma noktası</div><h1>Yeni fırsatları<br><span style="color:var(--green)">kaçırma.</span></h1><p>Kripto kampanyalarını, airdrop duyurularını ve referans fırsatlarını tek yerde takip et. Her fırsatın koşullarını incele, sana uygun olanı seç.</p><a class="btn" href="#kampanyalar">Güncel kampanyalar →</a></div>
 <div class="hero-card"><div class="orb">R</div><h3>Fırsatları takip et.<br>Bilgiyle hareket et.</h3><p>Yeni duyurular ve kampanya güncellemeleri için sayfayı takipte kal.</p><div class="stats"><div class="stat"><b>4+</b><small>Fırsat türü</small></div><div class="stat"><b>7/24</b><small>Takip</small></div></div></div></div>
-<section id="kampanyalar"><div class="section-head"><div><div class="eyebrow">Keşfet</div><h2>Öne çıkan fırsatlar</h2><p>Örnek içerikler — gerçek kampanya bilgileriyle güncellenmelidir.</p></div></div>
+<section id="kampanyalar"><div class="section-head"><div><div class="eyebrow">Keşfet</div><h2>Öne çıkan fırsatlar</h2><p>Aradığın kampanyayı yaz veya bir kategori seç.</p></div></div>
+<input id="search" type="search" placeholder="Kampanya ara (örn. Akbank, Binance)" aria-label="Kampanya ara">
 <div class="filters" id="filters"><button class="filter active" data-filter="Tümü">Tümü</button><button class="filter" data-filter="Banka Bonusu">Banka Bonusu</button><button class="filter" data-filter="Borsa Bonusu">Borsa Bonusu</button><button class="filter" data-filter="Referans">Referans</button><button class="filter" data-filter="Airdrop">Airdrop</button></div>
 <div class="grid" id="campaigns"></div></section>
 <section id="kategoriler"><div class="section-head"><div><div class="eyebrow">Kategoriler</div><h2>Ne arıyorsun?</h2></div></div><div class="grid">
@@ -51,12 +58,18 @@ const ORDER=["Banka Bonusu","Borsa Bonusu","Referans","Airdrop"];
 campaigns.forEach(x=>{if(x.category==="Borsa bonusu")x.category="Borsa Bonusu";if(x.category==="Banka bonusu"||x.category==="Banka Bonusları")x.category="Banka Bonusu"});
 try{if(!localStorage.getItem("rb_v2")){if(!campaigns.some(x=>x.category==="Banka Bonusu"))campaigns.unshift({title:"Yeni Üye banka bonusu",category:"Banka Bonusu",description:"Müşteri olma ve görev koşullarını kontrol ederek kampanyayı incele.",url:"#",label:"Koşulları incele"});localStorage.setItem("rb_campaigns",JSON.stringify(campaigns));localStorage.setItem("rb_v2","1")}}catch{}
 campaigns.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));
-function render(filter="Tümü"){const root=document.getElementById("campaigns");const list=campaigns.filter(x=>filter==="Tümü"||x.category===filter);root.innerHTML=list.length?list.map(x=>`<article class="card"><span class="tag ${x.category==="Airdrop"?"purple":""}">${esc(x.category)}</span><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p><div class="card-foot"><small>${x.sponsored?"Referans / sponsor bağlantısı": "Kampanya duyurusu"}</small><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.label||"İncele")} ↗</a></div></article>`).join(""):'<div class="empty">Bu kategoride henüz fırsat yok.</div>'}
+function render(filter="Tümü"){const root=document.getElementById("campaigns");const list=campaigns.filter(x=>filter==="Tümü"||x.category===filter);root.innerHTML=list.length?list.map(x=>`<article class="card"><span class="tag ${x.category==="Airdrop"?"purple":""}">${esc(x.category)}</span><h3>${esc(x.title)}</h3><p class="clamp">${esc(x.description)}</p><button type="button" class="more">Devamını oku</button><div class="card-foot"><small>${x.sponsored?"Referans / sponsor bağlantısı": "Kampanya duyurusu"}</small><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.label||"İncele")} ↗</a></div></article>`).join(""):'<div class="empty">Bu kategoride henüz fırsat yok.</div>'}
+function setupMore(){document.querySelectorAll("#campaigns .card").forEach(c=>{const p=c.querySelector("p"),b=c.querySelector(".more");if(p.scrollHeight<=p.clientHeight+1){b.remove();return}b.onclick=()=>{b.textContent=p.classList.toggle("clamp")?"Devamını oku":"Kapat"}})}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeUrl(s){try{const u=new URL(s,location.href);return ["http:","https:"].includes(u.protocol)?u.href:"#"}catch{return "#"}}
-document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");render(b.dataset.filter)});
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");render(b.dataset.filter);setupMore()});
 document.getElementById("year").textContent=new Date().getFullYear();
 const tg=localStorage.getItem("rb_telegram");if(tg){const a=document.getElementById("telegramLink");a.href=safeUrl(tg);a.textContent="Telegram'a katıl ↗";a.target="_blank"}
 const yt=localStorage.getItem("rb_youtube");if(yt){const a=document.getElementById("youtubeLink");a.href=safeUrl(yt);a.textContent="YouTube'da takip et ↗";a.target="_blank"}
-render();
+render();setupMore();
+const q=document.getElementById("search");
+function applySearch(){const t=q.value.trim().toLocaleLowerCase("tr");document.querySelectorAll("#campaigns .card").forEach(c=>c.style.display=c.textContent.toLocaleLowerCase("tr").includes(t)?"":"none")}
+q.addEventListener("input",applySearch);
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",applySearch));
+document.querySelectorAll("#kategoriler .card").forEach(c=>{const go=()=>{const name=c.querySelector("h3").textContent;q.value="";document.querySelector(`.filter[data-filter="${name}"]`).click();document.getElementById("kampanyalar").scrollIntoView()};c.tabIndex=0;c.onclick=go;c.onkeydown=e=>{if(e.key==="Enter")go()}});
 </script></body></html>
