@@ -17,13 +17,15 @@ data.forEach(x=>{if(x.category==="Borsa bonusu")x.category="Borsa Bonusu";if(x.c
 data=data.filter(x=>!((!x.url||x.url==="#")&&["Yeni Üye banka bonusu","Yeni Üye borsa bonusu","Görev tabanlı airdrop","Arkadaşını davet et"].includes(x.title)));
 data.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));
 const $=id=>document.getElementById(id);
+function reload(){const v=localStorage.getItem("rb_campaigns");if(v)data=JSON.parse(v)}
+window.addEventListener("storage",()=>{reload();draw()});
 function persist(){data.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));localStorage.setItem("rb_campaigns",JSON.stringify(data));draw()}
 function draw(){$("list").innerHTML=data.length?data.map((x,i)=>`<div class="item"><div><b>${escapeHtml(x.title)}</b><span class="muted">${escapeHtml(x.category)} · ${escapeHtml(x.description)}</span></div><div><button class="btn secondary" onclick="edit(${i})">Düzenle</button> <button class="btn danger" onclick="removeItem(${i})">Sil</button></div></div>`).join(""):'<p>Henüz kayıt yok.</p>'}
 function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function clearForm(){$("form").reset();$("editId").value="";$("label").value="Koşulları incele"}
-$("form").onsubmit=e=>{e.preventDefault();let item={title:$("title").value.trim(),category:$("category").value,description:$("description").value.trim(),url:$("url").value.trim()||"#",label:$("label").value.trim()||"İncele",sponsored:$("sponsored").checked};let n=$("editId").value;if(n==="")data.unshift(item);else data[+n]=item;persist();clearForm();alert("Bu tarayıcıdaki prototip kaydı güncellendi.")};
-window.edit=i=>{let x=data[i];$("editId").value=i;$("title").value=x.title;$("category").value=x.category;$("description").value=x.description;$("url").value=x.url;$("label").value=x.label;$("sponsored").checked=!!x.sponsored;window.scrollTo({top:0,behavior:"smooth"})};
-window.removeItem=i=>{if(confirm("Bu kaydı silmek istiyor musun?")){data.splice(i,1);persist()}};
+function clearForm(){$("form").reset();$("editId").value="";document.querySelector("#form [type=submit]").textContent="Kaydet";$("label").value="Koşulları incele"}
+$("form").onsubmit=e=>{e.preventDefault();let item={title:$("title").value.trim(),category:$("category").value,description:$("description").value.trim(),url:$("url").value.trim()||"#",label:$("label").value.trim()||"İncele",sponsored:$("sponsored").checked};reload();let old=$("editId").value,n=old?data.findIndex(x=>JSON.stringify(x)===old):-1;if(n<0)data.unshift(item);else data[n]=item;persist();clearForm();alert("Bu tarayıcıdaki prototip kaydı güncellendi.")};
+window.edit=i=>{let x=data[i];$("editId").value=JSON.stringify(x);document.querySelector("#form [type=submit]").textContent="Güncelle (bu kaydın üzerine yazar)";$("title").value=x.title;$("category").value=x.category;$("description").value=x.description;$("url").value=x.url;$("label").value=x.label;$("sponsored").checked=!!x.sponsored;window.scrollTo({top:0,behavior:"smooth"})};
+window.removeItem=i=>{if(confirm("Bu kaydı silmek istiyor musun?")){const k=JSON.stringify(data[i]);reload();const j=data.findIndex(x=>JSON.stringify(x)===k);if(j>-1)data.splice(j,1);persist()}};
 $("clear").onclick=clearForm;$("saveTelegram").onclick=()=>{let v=$("telegram").value.trim();if(v&&!/^https:\/\/(t\.me|telegram\.me)\//i.test(v)){alert("Lütfen geçerli bir Telegram bağlantısı gir.");return}localStorage.setItem("rb_telegram",v);alert("Bağlantı bu tarayıcıya kaydedildi.")};
 $("telegram").value=localStorage.getItem("rb_telegram")||"";draw();
 $("saveYoutube").onclick=()=>{let v=$("youtube").value.trim();if(v&&!/^https:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\//i.test(v)){alert("Lütfen geçerli bir YouTube bağlantısı gir.");return}localStorage.setItem("rb_youtube",v);alert("Bağlantı bu tarayıcıya kaydedildi.")};
