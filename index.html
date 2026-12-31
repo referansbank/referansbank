@@ -33,9 +33,14 @@ html{scroll-behavior:smooth}section{scroll-margin-top:80px}#campaigns{grid-templ
 @media(max-width:760px){.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.filter{white-space:nowrap}#kategoriler .grid{grid-template-columns:1fr 1fr;gap:10px}#kategoriler .card{padding:14px}}
 .wrap{width:min(980px,92%)}.nav{height:60px}.hero{padding:32px 0 14px;gap:24px}h1{font-size:clamp(30px,4.2vw,44px);letter-spacing:-1.4px;margin:8px 0}.hero p{font-size:15px}.hero-card{padding:18px}.hero-card .orb{width:40px;height:40px;font-size:19px}.hero-card h3{font-size:18px;margin:10px 0 4px}.stats{margin-top:12px}.stat{padding:8px 12px}section{padding:20px 0}
 @media(max-width:760px){.hero{padding-top:24px}.hero-card{display:none}}
+.wrap{width:min(1080px,94%)}
+@media(min-width:1000px){#campaigns{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#campaigns .card{padding:14px}#campaigns .card h3{font-size:16px}}
+@media(min-width:761px) and (max-width:999px){#campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tools input,.tools select{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#101725;color:var(--text);font:inherit}.tools .result{display:block;margin-top:12px;color:var(--green);font-size:18px;font-weight:800}
+@media(max-width:760px){.tools{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="#">REFERANS<span>BANK</span></a><nav><a href="#kampanyalar">Kampanyalar</a><a href="#kategoriler">Kategoriler</a><a href="#topluluk">Topluluk</a></nav><a class="btn" href="#kampanyalar">Fırsatları keşfet</a></div></header>
+<header><div class="wrap nav"><a class="brand" href="#">REFERANS<span>BANK</span></a><nav><a href="#kampanyalar">Kampanyalar</a><a href="#araclar">Araçlar</a><a href="#kategoriler">Kategoriler</a><a href="#topluluk">Topluluk</a></nav><a class="btn" href="#kampanyalar">Fırsatları keşfet</a></div></header>
 <main class="wrap">
 <div class="hero"><div><div class="eyebrow">Banka, borsa ve kripto fırsatları</div><h1>Yeni fırsatları<br><span style="color:var(--green)">kaçırma.</span></h1><p>Banka ve borsa bonuslarını, referans fırsatlarını ve airdrop duyurularını tek yerde takip et. Her fırsatın koşullarını incele, sana uygun olanı seç.</p><a class="btn" href="#kampanyalar">Güncel kampanyalar →</a></div>
 <div class="hero-card"><div class="orb">R</div><h3>Fırsatları takip et.<br>Bilgiyle hareket et.</h3><p>Yeni duyurular ve kampanya güncellemeleri için sayfayı takipte kal.</p><div class="stats"><div class="stat"><b>4+</b><small>Fırsat türü</small></div><div class="stat"><b>7/24</b><small>Takip</small></div></div></div></div>
@@ -43,6 +48,10 @@ html{scroll-behavior:smooth}section{scroll-margin-top:80px}#campaigns{grid-templ
 <input id="search" type="search" placeholder="Kampanya ara (örn. Akbank, Binance)" aria-label="Kampanya ara">
 <div class="filters" id="filters"><button class="filter active" data-filter="Tümü">Tümü</button><button class="filter" data-filter="Banka Bonusu">Banka Bonusu</button><button class="filter" data-filter="Borsa Bonusu">Borsa Bonusu</button><button class="filter" data-filter="Referans">Referans</button><button class="filter" data-filter="Airdrop">Airdrop</button></div>
 <div class="grid" id="campaigns"></div></section>
+<section id="araclar"><div class="section-head"><div><div class="eyebrow">Araçlar</div><h2>Hızlı hesapla</h2></div></div><div class="tools">
+<div class="card"><h3>Ödülün kaç TL?</h3><input id="amount" type="number" min="0" step="any" value="10" inputmode="decimal" aria-label="Miktar"><select id="coin" aria-label="Coin"><option value="tether">USDT</option><option value="usd-coin">USDC</option><option value="bitcoin">BTC</option><option value="ethereum">ETH</option></select><span class="result" id="tl">Kur yükleniyor…</span></div>
+<div class="card"><h3>Çekim için kaç davet gerekli?</h3><input id="min" type="number" min="0" step="any" value="37" inputmode="decimal" aria-label="Minimum çekim" placeholder="Minimum çekim"><input id="have" type="number" min="0" step="any" value="10" inputmode="decimal" aria-label="Mevcut bakiye" placeholder="Bakiyen"><input id="per" type="number" min="0" step="any" value="1" inputmode="decimal" aria-label="Davet başı kazanç" placeholder="Davet başına"><small>Sırasıyla: minimum çekim, bakiyen, davet başına kazanç</small><span class="result" id="need"></span></div>
+</div></section>
 <section id="kategoriler"><div class="section-head"><div><div class="eyebrow">Kategoriler</div><h2>Ne arıyorsun?</h2></div></div><div class="grid">
 <div class="card"><span class="tag">01</span><h3>Banka Bonusu</h3><p>Yeni müşteri kampanyaları ve banka görevleri.</p></div>
 <div class="card"><span class="tag purple">02</span><h3>Borsa Bonusu</h3><p>Yeni kullanıcı kampanyaları ve işlem görevleri.</p></div>
@@ -77,4 +86,11 @@ document.querySelectorAll("#kategoriler .card").forEach(c=>{const go=()=>{const 
 fetch("kampanyalar.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.campaigns))return;campaigns=d.campaigns.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));render(document.querySelector(".filter.active").dataset.filter);setupMore();applySearch();[["telegramLink",d.telegram,"Telegram'a katıl ↗"],["youtubeLink",d.youtube,"YouTube'da takip et ↗"]].forEach(([id,u,text])=>{if(u){const a=document.getElementById(id);a.href=safeUrl(u);a.textContent=text;a.target="_blank"}})}).catch(()=>{});
 </script><script data-goatcounter="https://referansbank.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>fetch("https://referansbank.goatcounter.com/counter/TOTAL.json").then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.count)return;const v=document.getElementById("visits");v.textContent="👁 Toplam ziyaret: "+d.count;v.hidden=false}).catch(()=>{});</script>
+<script>
+(()=>{const g=id=>document.getElementById(id);let rates=null;
+function conv(){if(!rates)return;const v=(parseFloat(g("amount").value)||0)*rates[g("coin").value].try;g("tl").textContent="≈ "+v.toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL"}
+fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,usd-coin,bitcoin,ethereum&vs_currencies=try").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{rates=d;conv()}).catch(()=>{g("tl").textContent="Kur şu an alınamadı"});
+function need(){const m=+g("min").value,h=+g("have").value,p=+g("per").value,left=Math.max(0,m-h);g("need").textContent=left===0?"Çekim sınırına ulaştın":p>0?Math.ceil(left/p)+" davet gerekli":"Davet başı kazancı yaz"}
+["amount","coin"].forEach(i=>g(i).addEventListener("input",conv));["min","have","per"].forEach(i=>g(i).addEventListener("input",need));need()})();
+</script>
 </body></html>
