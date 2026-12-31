@@ -31,11 +31,13 @@ html{scroll-behavior:smooth}section{scroll-margin-top:80px}#campaigns{grid-templ
 #campaigns .card-foot{flex-direction:column;align-items:stretch;gap:10px}#campaigns .card-foot a{display:block;text-align:center;padding:10px;border-radius:10px;background:#15372c;border:1px solid #267b59}
 #kategoriler .card{cursor:pointer}
 @media(max-width:760px){.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.filter{white-space:nowrap}#kategoriler .grid{grid-template-columns:1fr 1fr;gap:10px}#kategoriler .card{padding:14px}}
+.wrap{width:min(980px,92%)}.nav{height:60px}.hero{padding:32px 0 14px;gap:24px}h1{font-size:clamp(30px,4.2vw,44px);letter-spacing:-1.4px;margin:8px 0}.hero p{font-size:15px}.hero-card{padding:18px}.hero-card .orb{width:40px;height:40px;font-size:19px}.hero-card h3{font-size:18px;margin:10px 0 4px}.stats{margin-top:12px}.stat{padding:8px 12px}section{padding:20px 0}
+@media(max-width:760px){.hero{padding-top:24px}.hero-card{display:none}}
 </style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#">REFERANS<span>BANK</span></a><nav><a href="#kampanyalar">Kampanyalar</a><a href="#kategoriler">Kategoriler</a><a href="#topluluk">Topluluk</a></nav><a class="btn" href="#kampanyalar">Fırsatları keşfet</a></div></header>
 <main class="wrap">
-<div class="hero"><div><div class="eyebrow">Kripto fırsatlarının buluşma noktası</div><h1>Yeni fırsatları<br><span style="color:var(--green)">kaçırma.</span></h1><p>Kripto kampanyalarını, airdrop duyurularını ve referans fırsatlarını tek yerde takip et. Her fırsatın koşullarını incele, sana uygun olanı seç.</p><a class="btn" href="#kampanyalar">Güncel kampanyalar →</a></div>
+<div class="hero"><div><div class="eyebrow">Banka, borsa ve kripto fırsatları</div><h1>Yeni fırsatları<br><span style="color:var(--green)">kaçırma.</span></h1><p>Banka ve borsa bonuslarını, referans fırsatlarını ve airdrop duyurularını tek yerde takip et. Her fırsatın koşullarını incele, sana uygun olanı seç.</p><a class="btn" href="#kampanyalar">Güncel kampanyalar →</a></div>
 <div class="hero-card"><div class="orb">R</div><h3>Fırsatları takip et.<br>Bilgiyle hareket et.</h3><p>Yeni duyurular ve kampanya güncellemeleri için sayfayı takipte kal.</p><div class="stats"><div class="stat"><b>4+</b><small>Fırsat türü</small></div><div class="stat"><b>7/24</b><small>Takip</small></div></div></div></div>
 <section id="kampanyalar"><div class="section-head"><div><div class="eyebrow">Keşfet</div><h2>Öne çıkan fırsatlar</h2><p>Aradığın kampanyayı yaz veya bir kategori seç.</p></div></div>
 <input id="search" type="search" placeholder="Kampanya ara (örn. Akbank, Binance)" aria-label="Kampanya ara">
