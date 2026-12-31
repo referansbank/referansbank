@@ -1,6 +1,6 @@
 REFERANSBANK - kampanya sitesi
 
-Site:  https://referansbank.github.io/referansbank/
+Site:  https://referansbank.github.io/
 
 Dosyalar:
 - index.html : ziyaretçilerin göreceği site
