@@ -47,12 +47,19 @@ html{scroll-behavior:smooth}section{scroll-margin-top:80px}#campaigns{grid-templ
 [data-cat="Banka Bonusu"],.filter[data-filter="Banka Bonusu"]{--c:#38bdf8;--b:#0c3550}[data-cat="Borsa Bonusu"],.filter[data-filter="Borsa Bonusu"]{--c:#fbbf24;--b:#4a3508}[data-cat="Referans"],.filter[data-filter="Referans"]{--c:#f472b6;--b:#4c1736}[data-cat="Airdrop"],.filter[data-filter="Airdrop"]{--c:#a78bfa;--b:#2e2056}.tag[data-cat]{background:var(--b);color:var(--c)}.filter[data-filter]:not([data-filter="Tümü"]){color:var(--c);border-color:var(--b)}.filter[data-filter]:not([data-filter="Tümü"]).active{background:var(--b);border-color:var(--c)}
 .sure{display:inline-block;margin:0 0 8px;font-size:12px;font-weight:800;color:var(--green)}.sure.acil{color:#ff8a8a}#campaigns .card.bitti{opacity:.55}#campaigns .shot{cursor:zoom-in}
 #buyut{padding:0;border:0;background:none;max-width:96vw;max-height:94vh;cursor:zoom-out}#buyut img{display:block;max-width:96vw;max-height:94vh}#buyut::backdrop{background:#000d}
+</style><style>
+.hero{grid-template-columns:1fr 1.1fr;padding:22px 0 6px}.hero>div{min-width:0}
+.vitrin{border-radius:20px;padding:10px;background:linear-gradient(145deg,#18243a,#17132c);border:1px solid #3a315a;box-shadow:0 0 60px #32e6a126,0 0 110px #a78bfa26}
+.vitrin[hidden]{display:none}#vimg{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#070a11;border-radius:12px}
+.valt{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}.valt>div{min-width:0}.valt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.valt small{color:var(--green);font-weight:800}.valt .btn{flex:none}
+.vnok{display:flex;justify-content:center;margin-top:4px}.vnok button{width:24px;height:24px;border:0;background:none;cursor:pointer;padding:8px}.vnok button::after{content:"";display:block;width:8px;height:8px;border-radius:8px;background:#46536e}.vnok button.on::after{background:var(--green)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:16px}.hero p{display:none}}
 </style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><img src="logo.png" alt="" width="42" height="42">REFERANS<span>BANK</span></a><nav><a href="#kampanyalar">Kampanyalar</a><a href="#araclar">Araçlar</a><a href="#kategoriler">Kategoriler</a><a href="#topluluk">Topluluk</a></nav><a class="btn" href="#kampanyalar">Fırsatları keşfet</a></div></header>
 <main class="wrap">
 <div class="hero"><div><div class="eyebrow">Banka, borsa ve kripto fırsatları</div><h1>Yeni fırsatları<br><span style="color:var(--green)">kaçırma.</span></h1><p>Banka ve borsa bonuslarını, referans fırsatlarını ve airdrop duyurularını tek yerde takip et. Her fırsatın koşullarını incele, sana uygun olanı seç.</p><a class="btn" href="#kampanyalar">Güncel kampanyalar →</a></div>
-<div class="hero-card"><div class="orb">R</div><h3>Fırsatları takip et.<br>Bilgiyle hareket et.</h3><p>Yeni duyurular ve kampanya güncellemeleri için sayfayı takipte kal.</p><div class="stats"><div class="stat"><b>4+</b><small>Fırsat türü</small></div><div class="stat"><b>7/24</b><small>Takip</small></div></div></div></div>
+<div class="vitrin" id="vitrin" hidden><a id="vlink" target="_blank" rel="noopener"><img id="vimg" alt=""></a><div class="valt"><div><b id="vad"></b><small id="vsure"></small></div><a class="btn" id="vbtn" target="_blank" rel="noopener">Hemen katıl</a></div><div class="vnok" id="vnok"></div></div></div>
 <section id="kampanyalar"><div class="section-head"><div><div class="eyebrow">Keşfet</div><h2>Öne çıkan fırsatlar</h2><p>Aradığın kampanyayı yaz veya bir kategori seç.</p></div></div>
 <input id="search" type="search" placeholder="Kampanya ara (örn. Akbank, Binance)" aria-label="Kampanya ara">
 <div class="filters" id="filters"><button class="filter active" data-filter="Tümü">Tümü</button><button class="filter" data-filter="Banka Bonusu">Banka Bonusu</button><button class="filter" data-filter="Borsa Bonusu">Borsa Bonusu</button><button class="filter" data-filter="Referans">Referans</button><button class="filter" data-filter="Airdrop">Airdrop</button></div>
@@ -111,4 +118,10 @@ g("copy").onclick=()=>navigator.clipboard.writeText("https://reloaded2023.github
 </script>
 <dialog id="buyut"><img alt="Kampanya görseli"></dialog>
 <script>(()=>{const d=document.getElementById("buyut");document.getElementById("campaigns").addEventListener("click",e=>{if(e.target.classList.contains("shot")){d.firstElementChild.src=e.target.src;d.showModal()}});d.onclick=()=>d.close()})();</script>
+<script>(()=>{const $=id=>document.getElementById(id),box=$("vitrin");let list=[],i=0,dur=false;
+function goster(n){i=n;const x=list[i],u=safeUrl(x.url),k=kalan(x);$("vimg").src=x.image;$("vimg").alt=x.title;$("vad").textContent=x.title;$("vsure").textContent=k===null?x.category:k===0?"⏰ Bugün son gün!":"⏳ "+k+" gün kaldı";$("vlink").href=$("vbtn").href=u;[...$("vnok").children].forEach((b,j)=>b.classList.toggle("on",j===i))}
+function kur(){list=campaigns.filter(x=>/^data:image\//.test(x.image||"")&&!(kalan(x)<0)&&safeUrl(x.url)!=="#").slice(0,6);box.hidden=!list.length;if(!list.length)return;$("vnok").innerHTML="";list.forEach((x,j)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",x.title);b.onclick=()=>goster(j);$("vnok").append(b)});goster(i<list.length?i:0)}
+const eski=render;render=f=>{eski(f);kur()};kur();
+box.onmouseenter=box.onfocusin=()=>dur=true;box.onmouseleave=box.onfocusout=()=>dur=false;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{if(!dur&&!document.hidden&&list.length>1)goster((i+1)%list.length)},4000)})();</script>
 </body></html>
