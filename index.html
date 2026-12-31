@@ -20,6 +20,7 @@ section{padding:34px 0}.section-head{display:flex;justify-content:space-between;
 .telegram{background:linear-gradient(110deg,#102c27,#21183c);border:1px solid #3b4a52;border-radius:22px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:20px}.telegram p{color:var(--muted);margin:5px 0 0}
 footer{border-top:1px solid var(--line);margin-top:35px;padding:28px 0;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .disclaimer{margin-top:14px;max-width:850px}
+@media(min-width:761px){#kategoriler .grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding-top:50px}.grid{grid-template-columns:1fr}.telegram{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;flex-direction:column}}
 </style></head>
 <body>
@@ -28,12 +29,13 @@ footer{border-top:1px solid var(--line);margin-top:35px;padding:28px 0;color:var
 <div class="hero"><div><div class="eyebrow">Kripto fırsatlarının buluşma noktası</div><h1>Yeni fırsatları<br><span style="color:var(--green)">kaçırma.</span></h1><p>Kripto kampanyalarını, airdrop duyurularını ve referans fırsatlarını tek yerde takip et. Her fırsatın koşullarını incele, sana uygun olanı seç.</p><a class="btn" href="#kampanyalar">Güncel kampanyalar →</a></div>
 <div class="hero-card"><div class="orb">R</div><h3>Fırsatları takip et.<br>Bilgiyle hareket et.</h3><p>Yeni duyurular ve kampanya güncellemeleri için sayfayı takipte kal.</p><div class="stats"><div class="stat"><b>3+</b><small>Fırsat türü</small></div><div class="stat"><b>7/24</b><small>Takip</small></div></div></div></div>
 <section id="kampanyalar"><div class="section-head"><div><div class="eyebrow">Keşfet</div><h2>Öne çıkan fırsatlar</h2><p>Örnek içerikler — gerçek kampanya bilgileriyle güncellenmelidir.</p></div></div>
-<div class="filters" id="filters"><button class="filter active" data-filter="Tümü">Tümü</button><button class="filter" data-filter="Borsa bonusu">Borsa bonusu</button><button class="filter" data-filter="Airdrop">Airdrop</button><button class="filter" data-filter="Referans">Referans</button></div>
+<div class="filters" id="filters"><button class="filter active" data-filter="Tümü">Tümü</button><button class="filter" data-filter="Borsa bonusu">Borsa bonusu</button><button class="filter" data-filter="Airdrop">Airdrop</button><button class="filter" data-filter="Referans">Referans</button><button class="filter" data-filter="Banka bonusu">Banka Bonusları</button></div>
 <div class="grid" id="campaigns"></div></section>
 <section id="kategoriler"><div class="section-head"><div><div class="eyebrow">Kategoriler</div><h2>Ne arıyorsun?</h2></div></div><div class="grid">
 <div class="card"><span class="tag">01</span><h3>Borsa bonusları</h3><p>Yeni kullanıcı kampanyaları ve işlem görevleri.</p></div>
 <div class="card"><span class="tag purple">02</span><h3>Airdrop fırsatları</h3><p>Görev, puan ve topluluk etkinliği duyuruları.</p></div>
-<div class="card"><span class="tag">03</span><h3>Referans fırsatları</h3><p>Davet kodu ve arkadaşını getir kampanyaları.</p></div></div></section>
+<div class="card"><span class="tag">03</span><h3>Referans fırsatları</h3><p>Davet kodu ve arkadaşını getir kampanyaları.</p></div>
+<div class="card"><span class="tag purple">04</span><h3>Banka Bonusları</h3><p>Bankaların yeni müşteri ve davet kampanyaları.</p></div></div></section>
 <section id="topluluk"><div class="telegram"><div><div class="eyebrow">Topluluğa katıl</div><h2>Yeni fırsatlardan haberdar ol.</h2><p>Telegram topluluğumuzun bağlantısını yönetim panelinden ekleyebilirsin.</p></div><a class="btn" href="#" id="telegramLink">Telegram bağlantısı ekle</a></div></section>
 </main>
 <footer><div class="wrap foot"><div><b style="color:var(--text)">REFERANSBANK</b><div>Kripto fırsatları ve kampanya duyuruları.</div></div><div>© <span id="year"></span> ReferansBank</div></div><div class="wrap disclaimer">Risk uyarısı: Kripto varlıklar yüksek risk içerir. Kampanya koşulları, uygunluk ve ödüller ilgili platform tarafından değiştirilebilir. Katılmadan önce resmî şartları kontrol edin. Referans bağlantıları bulunabilir; bu durum açıkça belirtilmelidir. Bu site yatırım tavsiyesi vermez.</div></footer>
