@@ -1,17 +1,27 @@
-REFERANSBANK - ilk web sitesi prototipi
+REFERANSBANK - kampanya sitesi
+
+Site:  https://reloaded2023.github.io/referansbank/
 
 Dosyalar:
 - index.html : ziyaretçilerin göreceği site
-- admin.html : yerel içerik yönetim prototipi
+- admin.html : yerel içerik yönetim paneli (prototip)
+
+Kategoriler (sırasıyla):
+Banka Bonusu, Borsa Bonusu, Referans, Airdrop
+
+Özellikler:
+- Kampanya arama ve kategori filtreleri
+- Uzun açıklamalarda "Devamını oku"
+- Telegram ve YouTube butonları
 
 ÖNEMLİ SINIRLAMA:
-Bu sürüm localStorage kullanır. Admin paneline eklenen içerikler yalnızca aynı tarayıcıda görünür; başka ziyaretçilere otomatik yayınlanmaz. Gerçek ve güvenli çevrimiçi yönetim için CMS/kimlik doğrulama ve merkezi içerik deposu bağlanmalıdır. Bu nedenle admin.html dosyasını internete açık bir güvenli yönetim paneli gibi kullanmayın.
+Panelden eklenen kampanyalar ve bağlantılar yalnızca eklendiği tarayıcıda görünür (localStorage). Ziyaretçilere yayınlanmaz. Panelde şifre yoktur; güvenli bir yönetim paneli olarak kullanmayın.
+
+Güncelleme yükleme (GitHub):
+1. referansbank deposunu açın.
+2. Add file > Upload files ile yeni dosyaları yükleyin.
+3. Commit changes'e basın.
+4. Birkaç dakika sonra siteyi yenileyin.
 
 Yerelde test:
-1. ZIP'i çıkarın.
-2. index.html dosyasını tarayıcıda açın.
-3. admin.html dosyasını aynı tarayıcıda açıp örnek kayıtları düzenleyin.
-4. Ana sayfayı yenileyin.
-
-Yayınlama:
-GitHub Pages ücretsiz statik hosting sağlar. Gerçek çevrimiçi panel aşamasında Decap CMS veya benzeri bir çözüm için GitHub deposu ve kimlik doğrulama kurulumu gerekir.
+index.html ve admin.html dosyalarını aynı klasöre koyup aynı tarayıcıda açın.
