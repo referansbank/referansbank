@@ -39,15 +39,16 @@ footer{border-top:1px solid var(--line);margin-top:35px;padding:28px 0;color:var
 </main>
 <footer><div class="wrap foot"><div><b style="color:var(--text)">REFERANSBANK</b><div>Kripto fırsatları ve kampanya duyuruları.</div></div><div>© <span id="year"></span> ReferansBank</div></div><div class="wrap disclaimer">Risk uyarısı: Kripto varlıklar yüksek risk içerir. Kampanya koşulları, uygunluk ve ödüller ilgili platform tarafından değiştirilebilir. Katılmadan önce resmî şartları kontrol edin. Referans bağlantıları bulunabilir; bu durum açıkça belirtilmelidir. Bu site yatırım tavsiyesi vermez.</div></footer>
 <script>
-const defaults=[{title:"Yeni kullanıcılar banka bonusu",category:"Banka Bonusu",description:"Müşteri olma ve görev koşullarını kontrol ederek kampanyayı incele.",url:"#",label:"Koşulları incele"},
+const defaults=[{title:"Yeni kullanıcı banka bonusu",category:"Banka Bonusu",description:"Müşteri olma ve görev koşullarını kontrol ederek kampanyayı incele.",url:"#",label:"Koşulları incele"},
  {title:"Yeni kullanıcı borsa bonusu",category:"Borsa Bonusu",description:"Kayıt ve görev koşullarını kontrol ederek kampanyayı incele.",url:"#",label:"Koşulları incele"},
  {title:"Görev tabanlı airdrop",category:"Airdrop",description:"Görevler, puanlama ve dağıtım takvimi için resmî duyuruyu takip et.",url:"#",label:"Detayları gör"},
  {title:"Arkadaşını davet et",category:"Referans",description:"Davet programının uygunluk ve ödül şartlarını incele.",url:"#",label:"Fırsatı incele"}
 ];
 let campaigns=JSON.parse(localStorage.getItem("rb_campaigns")||"null")||defaults;
+campaigns.forEach(x=>{if(x.title==="Yeni kullanıcılar banka bonusu")x.title="Yeni kullanıcı banka bonusu"});
 const ORDER=["Banka Bonusu","Borsa Bonusu","Referans","Airdrop"];
 campaigns.forEach(x=>{if(x.category==="Borsa bonusu")x.category="Borsa Bonusu";if(x.category==="Banka bonusu"||x.category==="Banka Bonusları")x.category="Banka Bonusu"});
-try{if(!localStorage.getItem("rb_v2")){if(!campaigns.some(x=>x.category==="Banka Bonusu"))campaigns.unshift({title:"Yeni kullanıcılar banka bonusu",category:"Banka Bonusu",description:"Müşteri olma ve görev koşullarını kontrol ederek kampanyayı incele.",url:"#",label:"Koşulları incele"});localStorage.setItem("rb_campaigns",JSON.stringify(campaigns));localStorage.setItem("rb_v2","1")}}catch{}
+try{if(!localStorage.getItem("rb_v2")){if(!campaigns.some(x=>x.category==="Banka Bonusu"))campaigns.unshift({title:"Yeni kullanıcı banka bonusu",category:"Banka Bonusu",description:"Müşteri olma ve görev koşullarını kontrol ederek kampanyayı incele.",url:"#",label:"Koşulları incele"});localStorage.setItem("rb_campaigns",JSON.stringify(campaigns));localStorage.setItem("rb_v2","1")}}catch{}
 campaigns.sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));
 function render(filter="Tümü"){const root=document.getElementById("campaigns");const list=campaigns.filter(x=>filter==="Tümü"||x.category===filter);root.innerHTML=list.length?list.map(x=>`<article class="card"><span class="tag ${x.category==="Airdrop"?"purple":""}">${esc(x.category)}</span><h3>${esc(x.title)}</h3><p>${esc(x.description)}</p><div class="card-foot"><small>${x.sponsored?"Referans / sponsor bağlantısı": "Kampanya duyurusu"}</small><a href="${safeUrl(x.url)}" target="_blank" rel="noopener">${esc(x.label||"İncele")} ↗</a></div></article>`).join(""):'<div class="empty">Bu kategoride henüz fırsat yok.</div>'}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
