@@ -1,0 +1,78 @@
+name: SEO sayfalari
+on:
+  push:
+    branches: [main]
+    paths: [kampanyalar.json, .github/workflows/seo.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: seo
+jobs:
+  sayfalar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Kampanya sayfalarini uret
+        run: |
+          python3 - <<'PY'
+          import json, os, re, glob, html
+          S = 'https://referansbank.github.io/'
+          e = lambda s: html.escape(str(s or ''), quote=True)
+          def slug(t):
+              t = t.replace('İ', 'i').replace('I', 'i').lower().translate(str.maketrans('çğıöşü', 'cgiosu'))
+              return re.sub(r'[^a-z0-9]+', '-', t).strip('-')[:60] or 'kampanya'
+          def sayfa(yol, baslik, ozet, govde, resim='og.jpg'):
+              return f'''<!doctype html><html lang="tr"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>{e(baslik)} | ReferansBank</title><meta name="description" content="{e(ozet)}">
+          <link rel="canonical" href="{S}{yol}"><link rel="icon" href="../favicon.png">
+          <meta property="og:title" content="{e(baslik)}"><meta property="og:description" content="{e(ozet)}">
+          <meta property="og:image" content="{S}{e(resim)}">
+          <style>body{{margin:0 auto;max-width:680px;padding:18px;background:#080b12;color:#f4f7fb;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}}a{{color:#32e6a1}}img{{max-width:100%;border-radius:12px}}p{{white-space:pre-line}}</style></head><body>
+          <a href="../">← ReferansBank</a><h1>{e(baslik)}</h1>{govde}
+          <p><small>Koşulları resmî kaynaktan kontrol edin. Yatırım tavsiyesi değildir.</small></p></body></html>'''
+          os.makedirs('kampanya', exist_ok=True)
+          for f in glob.glob('kampanya/*.html'):
+              os.remove(f)
+          liste, adlar = [], set()
+          for c in json.load(open('kampanyalar.json', encoding='utf-8'))['campaigns']:
+              ad = temel = slug(c['title'])
+              n = 2
+              while ad in adlar or ad == 'index':
+                  ad = f'{temel}-{n}'
+                  n += 1
+              adlar.add(ad)
+              yol = f'kampanya/{ad}.html'
+              metin = c.get('description', '')
+              rel = 'noopener sponsored nofollow' if c.get('sponsored') else 'noopener'
+              govde = '<p><b>Referans bağlantısı içerir.</b></p>' if c.get('sponsored') else ''
+              img = c.get('image') or ''
+              if re.fullmatch(r'img/[\w-]+\.(webp|jpg|png)', img):
+                  govde += f'<img src="../{img}" alt="{e(c["title"])}">'
+              else:
+                  img = 'og.jpg'
+              govde += f'<p>{e(metin)}</p>'
+              if re.match(r'https?://', c.get('url', '')):
+                  govde += f'<a href="{e(c["url"])}" target="_blank" rel="{rel}">Kampanyaya git →</a>'
+              open(yol, 'w', encoding='utf-8').write(sayfa(yol, c['title'], ' '.join(metin.split())[:155], govde, img))
+              liste.append((yol, c['title']))
+          govde = '<ul>' + ''.join(f'<li><a href="../{y}">{e(t)}</a></li>' for y, t in liste) + '</ul>'
+          open('kampanya/index.html', 'w', encoding='utf-8').write(sayfa('kampanya/', 'Tüm kampanyalar', 'Güncel banka, borsa ve airdrop kampanyalarının listesi.', govde))
+          urls = [S, S + 'kampanya/'] + [S + y for y, _ in liste]
+          open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+          PY
+      - name: Kaydet ve yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -z "$(git status --porcelain)" ] && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kampanya sitemap.xml
+          git commit -m "SEO sayfalari guncellendi"
+          git pull --rebase
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds
