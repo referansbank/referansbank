@@ -10,24 +10,52 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - run: pip install pillow requests
       - name: Yeni kampanyalari gonder
         env:
           TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           ONCE: ${{ github.event.before }}
         run: |
           python3 - <<'PY'
-          import json, os, subprocess, urllib.request, urllib.parse
+          import io, json, os, re, subprocess, time, requests
+          from PIL import Image
           token = os.environ.get('TOKEN')
           if not token:
               raise SystemExit('TELEGRAM_TOKEN tanimli degil')
-          def anahtar(c):
-              u = c.get('url')
-              return u if u and u != '#' else c.get('title')
-          eski = json.loads(subprocess.check_output(['git', 'show', os.environ['ONCE'] + ':kampanyalar.json']))
-          bilinen = {anahtar(c) for c in eski['campaigns']}
-          yeni = [c for c in json.load(open('kampanyalar.json', encoding='utf-8'))['campaigns'] if anahtar(c) not in bilinen]
-          for c in yeni[:5]:
-              metin = '🆕 Yeni kampanya\n\n' + c['title'] + '\n\nDetaylar: https://referansbank.github.io/'
-              veri = urllib.parse.urlencode({'chat_id': '@referansbank', 'text': metin}).encode()
-              urllib.request.urlopen('https://api.telegram.org/bot' + token + '/sendMessage', veri)
+          def slug(t):
+              t = t.replace('İ', 'i').replace('I', 'i').lower().translate(str.maketrans('çğıöşü', 'cgiosu'))
+              return re.sub(r'[^a-z0-9]+', '-', t).strip('-')[:60] or 'kampanya'
+          eski = json.loads(subprocess.check_output(['git', 'show', os.environ['ONCE'] + ':kampanyalar.json']))['campaigns']
+          basliklar = {c.get('title') for c in eski}
+          linkler = {c.get('url') for c in eski} - {'#', '', None}
+          adlar, yeni = set(), []
+          for c in json.load(open('kampanyalar.json', encoding='utf-8'))['campaigns']:
+              ad = temel = slug(c['title'])
+              n = 2
+              while ad in adlar or ad == 'index':
+                  ad = f'{temel}-{n}'
+                  n += 1
+              adlar.add(ad)
+              # basligi da linki de yeniyse yeni kampanyadir
+              if c['title'] not in basliklar and c.get('url') not in linkler:
+                  yeni.append((c, f'https://referansbank.github.io/kampanya/{ad}.html'))
+          for c, link in yeni[:5]:
+              for _ in range(30):
+                  if requests.get(link, timeout=20).ok:
+                      break
+                  time.sleep(10)
+              else:
+                  link = 'https://referansbank.github.io/'
+              metin = f"🆕 Yeni kampanya\n\n{c['title']}\n\nDetaylar: {link}"
+              api = f'https://api.telegram.org/bot{token}/'
+              veri = {'chat_id': '@referansbank'}
+              img = c.get('image') or ''
+              if os.path.isfile(img):
+                  b = io.BytesIO()
+                  Image.open(img).convert('RGB').save(b, 'JPEG', quality=85)
+                  r = requests.post(api + 'sendPhoto', data={**veri, 'caption': metin[:1000]}, files={'photo': ('k.jpg', b.getvalue())}, timeout=60)
+              else:
+                  r = requests.post(api + 'sendMessage', data={**veri, 'text': metin}, timeout=60)
+              if not r.ok:
+                  raise SystemExit('Telegram hatasi: ' + r.text)
           PY
