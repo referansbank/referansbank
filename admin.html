@@ -52,11 +52,15 @@ const API="https://api.github.com/repos/referansbank/referansbank.github.io/cont
 $("token").value=localStorage.getItem("rb_token")||"";
 $("forget").onclick=()=>{localStorage.removeItem("rb_token");$("token").value="";$("status").textContent="Anahtar silindi."};
 async function kucult(){for(const x of data){if(!x.image||x.image.length<70000)continue;try{const im=new Image();im.src=x.image;await im.decode();const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const y=c.toDataURL("image/webp",.72);if(y.startsWith("data:image/webp")&&y.length<x.image.length)x.image=y}catch(e){}}try{persist()}catch(e){}}
+async function ayir(t){for(const x of data){const m=/^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(x.image||"");if(!m)continue;
+const h=[...new Uint8Array(await crypto.subtle.digest("SHA-1",new TextEncoder().encode(m[2])))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,16),yol="img/"+h+"."+(m[1]==="jpeg"?"jpg":m[1]),url=API.replace("kampanyalar.json",yol),head={Authorization:"Bearer "+t,Accept:"application/vnd.github+json"};
+const w=await fetch(url,{method:"PUT",headers:head,body:JSON.stringify({message:"Kampanya görseli",content:m[2]})});
+if(!w.ok&&!(w.status===422&&(await fetch(url,{headers:head,cache:"no-store"})).ok))throw w.status;x.image=yol}try{persist()}catch(e){}}
 $("push").onclick=async()=>{const t=$("token").value.trim(),st=$("status");if(!t){st.textContent="Önce GitHub anahtarını yapıştır.";return}reload();if(!data.length&&!confirm("Listede kampanya yok. Sitedeki tüm kampanyalar silinsin mi?"))return;$("push").disabled=true;st.textContent="Yayınlanıyor...";
 try{const head={Authorization:"Bearer "+t,Accept:"application/vnd.github.object+json"};
 const r=await fetch(API,{headers:head,cache:"no-store"});if(!r.ok&&r.status!==404)throw r.status;const sha=r.ok?(await r.json()).sha:undefined;const son=localStorage.getItem("rb_sha");
 if(sha&&son&&sha!==son&&!confirm("Sitedeki liste başka bir yerden değiştirilmiş. Bu paneldeki liste onun üzerine yazılsın mı?")){st.textContent="Yayınlanmadı. Önce Sitedekini panele al.";$("push").disabled=false;return}
-st.textContent="Resimler küçültülüyor...";await kucult();st.textContent="Yayınlanıyor...";
+st.textContent="Resimler küçültülüyor...";await kucult();try{await ayir(t)}catch(e){st.textContent="❌ Resim yüklenemedi ("+(e.message||e)+"). Tekrar dene.";$("push").disabled=false;return}st.textContent="Yayınlanıyor...";
 const d={campaigns:data,telegram:localStorage.getItem("rb_telegram")||"",youtube:localStorage.getItem("rb_youtube")||"",social:getS()};
 const b64=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result.split(",")[1]);fr.readAsDataURL(new Blob([JSON.stringify(d,null,1)]))});
 const w=await fetch(API,{method:"PUT",headers:head,body:JSON.stringify({message:"Kampanyalar güncellendi",content:b64,sha})});if(!w.ok)throw w.status;const wj=await w.json();if(wj.content)localStorage.setItem("rb_sha",wj.content.sha);
