@@ -24,6 +24,38 @@ jobs:
           def slug(t):
               t = t.replace('İ', 'i').replace('I', 'i').lower().translate(str.maketrans('çğıöşü', 'cgiosu'))
               return re.sub(r'[^a-z0-9]+', '-', t).strip('-')[:60] or 'kampanya'
+          AY = ['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık']
+          def bitis(m):
+              L = [l for l in str(m).split('\n') if l.strip()]
+              for i, l in enumerate(L):
+                  if not re.search('tarih|bitiş|son gün', l.replace('İ', 'i').lower()):
+                      continue
+                  for x in L[i:i+2]:
+                      x = x.replace('İ', 'i').replace('I', 'ı').lower()
+                      x = re.sub(r'(\d{1,2})[./](\d{1,2})[./](20\d\d)', lambda t: f'{t[1]} {AY[int(t[2])-1]} {t[3]}' if 0 < int(t[2]) < 13 else t[0], x)
+                      f = re.findall(r'(\d{1,2})\s+(' + '|'.join(AY) + r')\s+(20\d\d)', x)
+                      if f:
+                          g, a, yil = f[-1]
+                          return f'{yil}-{AY.index(a)+1:02d}-{int(g):02d}'
+              return ''
+          def zengin(m, rel):
+              out = ''
+              for i, p in enumerate(re.split(r'(https?://[^\s<>"]+)', m)):
+                  if i % 2:
+                      u = p.rstrip('.,;:!?)*_')
+                      out += f'<a href="{e(u)}" target="_blank" rel="{rel}">{e(u)}</a>' + e(p[len(u):])
+                  else:
+                      parca = re.split(r'((?:[Kk][Oo][Dd][Uu]?|[Cc][Oo][Dd][Ee])\s*:?[ \t]+)((?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{4,24})(?![\w-])', p)
+                      for j, q in enumerate(parca):
+                          out += f'<button class="kod" data-kod="{e(q)}">{e(q)} 📋</button>' if j % 3 == 2 else e(q)
+              return out
+          EK = """<script>
+          const s=document.querySelector('[data-son]');
+          if(s){const t=new Date(),k=Math.round((new Date(s.dataset.son+'T00:00')-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);s.textContent=k<0?'Süresi doldu':k===0?'⏰ Bugün son gün!':'⏳ '+k+' gün kaldı'}
+          document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-kod],[data-pay]');if(!b)return;
+          if('pay' in b.dataset&&navigator.share){navigator.share({title:document.title,url:location.href}).catch(()=>{});return}
+          try{await navigator.clipboard.writeText(b.dataset.kod||location.href);b.textContent='✓ Kopyalandı'}catch(x){}});
+          </script>"""
           def sayfa(yol, baslik, ozet, govde, resim='og.jpg'):
               return f'''<!doctype html><html lang="tr"><head><meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -31,21 +63,24 @@ jobs:
           <link rel="canonical" href="{S}{yol}"><link rel="icon" href="../favicon.png">
           <meta property="og:title" content="{e(baslik)}"><meta property="og:description" content="{e(ozet)}">
           <meta property="og:image" content="{S}{e(resim)}">
-          <style>body{{margin:0 auto;max-width:680px;padding:18px;background:#080b12;color:#f4f7fb;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}}a{{color:#32e6a1}}img{{max-width:100%;border-radius:12px}}p{{white-space:pre-line}}</style></head><body>
-          <a href="../">← ReferansBank</a><h1>{e(baslik)}</h1>{govde}
-          <p><small>Koşulları resmî kaynaktan kontrol edin. Yatırım tavsiyesi değildir.</small></p></body></html>'''
+          <style>h1{{font-size:24px;line-height:1.3}}.kart{{background:#111725;border:1px solid #263044;border-radius:18px;padding:18px}}.btn,button{{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border-radius:11px;border:1px solid #267b59;background:#15372c;color:#32e6a1;font:inherit;font-weight:800;text-align:center;cursor:pointer}}.kod{{display:inline;width:auto;margin:0;padding:2px 8px;color:#ffd866;border:1px dashed #ffd866;background:none}}body{{margin:0 auto;max-width:680px;padding:18px;background:#080b12;color:#f4f7fb;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}}a{{color:#32e6a1}}img{{max-width:100%;border-radius:12px}}p{{white-space:pre-line}}</style></head><body>
+          <a href="../">← ReferansBank</a><h1>{e(baslik)}</h1><div class="kart">{govde}</div>
+          <p><small>Koşulları resmî kaynaktan kontrol edin. Yatırım tavsiyesi değildir.</small></p>{EK}</body></html>'''
           os.makedirs('kampanya', exist_ok=True)
           for f in glob.glob('kampanya/*.html'):
               os.remove(f)
           liste, adlar = [], set()
-          for c in json.load(open('kampanyalar.json', encoding='utf-8'))['campaigns']:
+          K = json.load(open('kampanyalar.json', encoding='utf-8'))['campaigns']
+          adres = []
+          for c in K:
               ad = temel = slug(c['title'])
               n = 2
               while ad in adlar or ad == 'index':
                   ad = f'{temel}-{n}'
                   n += 1
               adlar.add(ad)
-              yol = f'kampanya/{ad}.html'
+              adres.append(f'kampanya/{ad}.html')
+          for c, yol in zip(K, adres):
               metin = c.get('description', '')
               rel = 'noopener sponsored nofollow' if c.get('sponsored') else 'noopener'
               govde = '<p><b>Referans bağlantısı içerir.</b></p>' if c.get('sponsored') else ''
@@ -54,9 +89,16 @@ jobs:
                   govde += f'<img src="../{img}" alt="{e(c["title"])}">'
               else:
                   img = 'og.jpg'
-              govde += f'<p>{e(metin)}</p>'
+              son = bitis(metin)
+              if son:
+                  govde += f'<p><b data-son="{son}">Son gün: {son}</b></p>'
+              govde += f'<p>{zengin(metin, rel)}</p>'
               if re.match(r'https?://', c.get('url', '')):
-                  govde += f'<a href="{e(c["url"])}" target="_blank" rel="{rel}">Kampanyaya git →</a>'
+                  govde += f'<a class="btn" href="{e(c["url"])}" target="_blank" rel="{rel}">Hemen katıl →</a>'
+              govde += '<button data-pay>Paylaş</button>'
+              benzer = [(z, d["title"]) for d, z in zip(K, adres) if d is not c and d.get("category") == c.get("category")][:3]
+              if benzer:
+                  govde += '<h3>Benzer kampanyalar</h3>' + ''.join(f'<p><a href="../{z}">{e(t)}</a></p>' for z, t in benzer)
               open(yol, 'w', encoding='utf-8').write(sayfa(yol, c['title'], ' '.join(metin.split())[:155], govde, img))
               liste.append((yol, c['title']))
           govde = '<ul>' + ''.join(f'<li><a href="../{y}">{e(t)}</a></li>' for y, t in liste) + '</ul>'
