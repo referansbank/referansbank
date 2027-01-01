@@ -1,0 +1,33 @@
+name: Telegram bildirimi
+on:
+  push:
+    branches: [main]
+    paths: [kampanyalar.json]
+jobs:
+  bildir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Yeni kampanyalari gonder
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          ONCE: ${{ github.event.before }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.request, urllib.parse
+          token = os.environ.get('TOKEN')
+          if not token:
+              raise SystemExit('TELEGRAM_TOKEN tanimli degil')
+          def anahtar(c):
+              u = c.get('url')
+              return u if u and u != '#' else c.get('title')
+          eski = json.loads(subprocess.check_output(['git', 'show', os.environ['ONCE'] + ':kampanyalar.json']))
+          bilinen = {anahtar(c) for c in eski['campaigns']}
+          yeni = [c for c in json.load(open('kampanyalar.json', encoding='utf-8'))['campaigns'] if anahtar(c) not in bilinen]
+          for c in yeni[:5]:
+              metin = '🆕 Yeni kampanya\n\n' + c['title'] + '\n\nDetaylar: https://referansbank.github.io/'
+              veri = urllib.parse.urlencode({'chat_id': '@referansbank', 'text': metin}).encode()
+              urllib.request.urlopen('https://api.telegram.org/bot' + token + '/sendMessage', veri)
+          PY
