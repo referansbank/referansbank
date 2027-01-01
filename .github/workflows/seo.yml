@@ -19,6 +19,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, re, glob, html
+          from urllib.parse import quote
           S = 'https://referansbank.github.io/'
           e = lambda s: html.escape(str(s or ''), quote=True)
           def slug(t):
@@ -95,7 +96,12 @@ jobs:
               govde += f'<p>{zengin(metin, rel)}</p>'
               if re.match(r'https?://', c.get('url', '')):
                   govde += f'<a class="btn" href="{e(c["url"])}" target="_blank" rel="{rel}">Hemen katıl →</a>'
-              govde += '<button data-pay>Paylaş</button>'
+              adres_tam = quote(S + yol, safe='')
+              yazi = quote(c['title'], safe='')
+              govde += '<h3>Arkadaşınla paylaş</h3>'
+              for isim, link in (('WhatsApp', f'https://wa.me/?text={yazi}%20{adres_tam}'), ('Telegram', f'https://t.me/share/url?url={adres_tam}&text={yazi}'), ('X', f'https://x.com/intent/post?text={yazi}&url={adres_tam}')):
+                  govde += f'<a class="btn" href="{e(link)}" target="_blank" rel="noopener">{isim}’ta paylaş</a>'.replace('X’ta', 'X’te').replace('Telegram’ta', 'Telegram’da')
+              govde += '<button data-kod="">Linki kopyala</button>'
               benzer = [(z, d["title"]) for d, z in zip(K, adres) if d is not c and d.get("category") == c.get("category")][:3]
               if benzer:
                   govde += '<h3>Benzer kampanyalar</h3>' + ''.join(f'<p><a href="../{z}">{e(t)}</a></p>' for z, t in benzer)
