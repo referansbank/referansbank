@@ -175,6 +175,25 @@ g("qryap").onclick=async()=>{const v=g("qrmetin").value.trim(),h=g("qrhata"),img
 try{await kutuphane();qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];const q=qrcode(0,"M");q.addData(v);q.make();const n=q.getModuleCount(),p=10,c=document.createElement("canvas");c.width=c.height=(n+8)*p;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";for(let r=0;r<n;r++)for(let s=0;s<n;s++)if(q.isDark(r,s))x.fillRect((s+4)*p,(r+4)*p,p,p);img.src=a.href=c.toDataURL("image/png");img.hidden=a.hidden=false}catch{h.textContent="QR oluşturulamadı (metin çok uzun olabilir)"}};
 [["uzun","kisalt"],["qrmetin","qryap"]].forEach(([i,b])=>g(i).addEventListener("keydown",e=>{if(e.key==="Enter")g(b).click()}))})();
 </script>
+<style>.eylem{display:flex;gap:8px;margin-top:8px}.eylem button,#kiyas button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;cursor:pointer}.eylem button[aria-pressed=true]{border-color:var(--green);color:var(--green)}#kiyas{width:min(560px,94%);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px}#kiyas table{width:100%;table-layout:fixed;border-collapse:collapse;overflow-wrap:anywhere;font-size:13px}#kiyas td{border-bottom:1px solid var(--line);padding:7px 4px;vertical-align:top}</style>
+<dialog id="kiyas"><table></table><button type="button">Kapat</button></dialog>
+<script>(()=>{const K=document.getElementById("campaigns"),F=document.getElementById("filters"),D=document.getElementById("kiyas");
+let fav;try{fav=new Set(JSON.parse(localStorage.getItem("rb_fav"))||[])}catch{fav=new Set()}
+let sec=[];const ad=c=>c.querySelector("h3 a").getAttribute("href"),bul=h=>campaigns.find(x=>"kampanya/"+x._ad+".html"===h);
+const eski=render;render=f=>{const ozel=f==="Favoriler"||f==="Arşiv";eski(ozel?"Tümü":f);
+K.querySelectorAll("article.card").forEach(c=>{const h=ad(c),bitti=c.classList.contains("bitti");
+if(f==="Arşiv"?!bitti:f==="Favoriler"?!fav.has(h):bitti){c.remove();return}
+c.insertAdjacentHTML("beforeend",`<div class="eylem"><button type="button" data-fav aria-pressed="${fav.has(h)}">${fav.has(h)?"★ Favoride":"☆ Favori"}</button><button type="button" data-kiyas aria-pressed="${sec.includes(h)}">⚖ Karşılaştır</button></div>`)});
+if(!K.querySelector("article"))K.innerHTML=`<div class="empty">${f==="Favoriler"?"Henüz favorin yok. Kartlardaki ☆ Favori'ye dokun.":f==="Arşiv"?"Arşivde kampanya yok.":"Şu an aktif fırsat yok."}</div>`};
+const aktif=()=>F.querySelector(".active").dataset.filter,yenile=()=>{render(aktif());setupMore();applySearch()};
+["Favoriler","Arşiv"].forEach(n=>{const b=document.createElement("button");b.className="filter";b.dataset.filter=n;b.textContent=n==="Favoriler"?"⭐ Favoriler":"🗄 Arşiv";F.append(b);b.onclick=()=>{F.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));yenile()}});
+K.addEventListener("click",e=>{const b=e.target.closest("[data-fav],[data-kiyas]");if(!b)return;const h=ad(b.closest("article"));
+if("fav" in b.dataset){fav.has(h)?fav.delete(h):fav.add(h);try{localStorage.setItem("rb_fav",JSON.stringify([...fav]))}catch{}yenile();return}
+sec=sec.includes(h)?sec.filter(x=>x!==h):[...sec,h];b.setAttribute("aria-pressed",sec.includes(h));if(sec.length<2)return;
+const L=sec.map(bul).filter(Boolean);sec=[];K.querySelectorAll("[data-kiyas]").forEach(x=>x.setAttribute("aria-pressed","false"));
+const satir=(a,f)=>`<tr><td><b>${a}</b></td>${L.map(x=>`<td>${esc(f(x))}</td>`).join("")}</tr>`;
+D.querySelector("table").innerHTML=satir("Kampanya",x=>x.title)+satir("Kategori",x=>x.category)+satir("Kalan süre",x=>{const k=kalan(x);return k===null?"Belirtilmemiş":k<0?"Süresi doldu":k+" gün"})+satir("Referans linki",x=>x.sponsored?"Evet":"Belirtilmemiş");D.showModal()});
+D.querySelector("button").onclick=()=>D.close();yenile()})();</script>
 <dialog id="buyut"><img alt="Kampanya görseli"></dialog>
 <script>(()=>{const d=document.getElementById("buyut");document.getElementById("campaigns").addEventListener("click",e=>{if(e.target.classList.contains("shot")){d.firstElementChild.src=e.target.src;d.showModal()}});d.onclick=()=>d.close()})();</script>
 <script>(()=>{const $=id=>document.getElementById(id),box=$("vitrin");let list=[],i=0,dur=false;
