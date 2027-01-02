@@ -39,6 +39,7 @@ jobs:
                           g, a, yil = f[-1]
                           return f'{yil}-{AY.index(a)+1:02d}-{int(g):02d}'
               return ''
+          KOD = re.compile(r'`([^`\n]{2,80})`|((?:[Kk][Oo][Dd][Uu]?|[Cc][Oo][Dd][Ee])(?:\s+alanına)?\s*:?[ \t]+)((?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{4,24}|[A-Z0-9_-]{4,24})(?![A-Za-z0-9_\-çğıöşüÇĞİÖŞÜ])')
           def zengin(m, rel):
               out = ''
               for i, p in enumerate(re.split(r'(https?://[^\s<>"]+)', m)):
@@ -46,16 +47,21 @@ jobs:
                       u = p.rstrip('.,;:!?)*_')
                       out += f'<a href="{e(u)}" target="_blank" rel="{rel}">{e(u)}</a>' + e(p[len(u):])
                   else:
-                      parca = re.split(r'((?:[Kk][Oo][Dd][Uu]?|[Cc][Oo][Dd][Ee])\s*:?[ \t]+)((?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{4,24})(?![\w-])', p)
-                      for j, q in enumerate(parca):
-                          out += f'<button class="kod" data-kod="{e(q)}">{e(q)} 📋</button>' if j % 3 == 2 else e(q)
+                      son = 0
+                      for k in KOD.finditer(p):
+                          kod = k[1] or k[3]
+                          out += e(p[son:k.start()] + (k[2] or '')) + f'<button type="button" class="kod" title="Kopyalamak için dokun" data-kod="{e(kod)}">{e(kod)} 📋</button>'
+                          son = k.end()
+                      out += e(p[son:])
               return out
           EK = """<script>
           const s=document.querySelector('[data-son]');
           if(s){const t=new Date(),k=Math.round((new Date(s.dataset.son+'T00:00')-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);s.textContent=k<0?'Süresi doldu':k===0?'⏰ Bugün son gün!':'⏳ '+k+' gün kaldı'}
           document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-kod],[data-pay]');if(!b)return;
           if('pay' in b.dataset&&navigator.share){navigator.share({title:document.title,url:location.href}).catch(()=>{});return}
-          try{await navigator.clipboard.writeText(b.dataset.kod||location.href);b.textContent='✓ Kopyalandı'}catch(x){}});
+          const m=b.dataset.kod||location.href,eski=b.textContent;
+          try{await navigator.clipboard.writeText(m)}catch(x){const a=document.createElement('textarea');a.value=m;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return}
+          if(b.dataset.ok)return;b.dataset.ok=1;b.textContent='✓ Kopyalandı';setTimeout(()=>{b.textContent=eski;delete b.dataset.ok},1500)});
           </script>"""
           def ld(b, yol):
               L = [('ReferansBank', S), ('Kampanyalar', S + 'kampanya/')] + ([] if yol == 'kampanya/' else [(b, S + yol)])
