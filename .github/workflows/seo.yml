@@ -74,7 +74,7 @@ jobs:
           <meta property="og:title" content="{e(baslik)}"><meta property="og:description" content="{e(ozet)}">
           <meta property="og:image" content="{S}{e(resim)}"><meta property="og:type" content="article"><meta property="og:url" content="{S}{yol}"><meta name="twitter:card" content="summary_large_image">
           <script type="application/ld+json">{ld(baslik, yol)}</script>
-          <style>h1{{font-size:24px;line-height:1.3}}.kart{{background:#111725;border:1px solid #263044;border-radius:18px;padding:18px}}.btn,button{{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border-radius:11px;border:1px solid #267b59;background:#15372c;color:#32e6a1;font:inherit;font-weight:800;text-align:center;cursor:pointer}}.kod{{display:inline;width:auto;margin:0;padding:2px 8px;color:#ffd866;border:1px dashed #ffd866;background:none}}body{{margin:0 auto;max-width:680px;padding:18px;background:#080b12;color:#f4f7fb;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}}a{{color:#32e6a1}}img{{max-width:100%;border-radius:12px}}p{{white-space:pre-line}}</style></head><body>
+          <style>h1{{font-size:24px;line-height:1.3}}.kart{{background:#111725;border:1px solid #263044;border-radius:18px;padding:18px}}.btn,button{{display:block;width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border-radius:11px;border:1px solid #267b59;background:#15372c;color:#32e6a1;font:inherit;font-weight:800;text-align:center;cursor:pointer}}.kod{{display:inline;width:auto;margin:0;padding:2px 8px;color:#ffd866;border:1px dashed #ffd866;background:none}}body{{margin:0 auto;max-width:680px;padding:18px;background:#080b12;color:#f4f7fb;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}}a{{color:#32e6a1}}img{{max-width:100%;border-radius:12px}}p{{white-space:pre-line}}.kart{{border-top:3px solid #32e6a1}}.btn{{text-decoration:none}}.btn.ana{{background:#32e6a1;color:#06120d;font-size:18px;padding:15px}}.davet{{margin:12px 0;padding:12px;border:1px dashed #ffd866;border-radius:12px;text-align:center}}.davet span{{display:block;font-size:13px;color:#aab4c5}}.davet .kod{{border:0;font:800 24px ui-monospace,monospace}}h3{{margin-top:26px}}</style></head><body>
           <a href="../">← ReferansBank</a><h1>{e(baslik)}</h1><div class="kart">{govde}</div>
           <p><small>Koşulları resmî kaynaktan kontrol edin. Yatırım tavsiyesi değildir.</small></p>{EK}</body></html>'''
           os.makedirs('kampanya', exist_ok=True)
@@ -103,9 +103,12 @@ jobs:
               son = bitis(metin)
               if son:
                   govde += f'<p><b data-son="{son}">Son gün: {son}</b></p>'
-              govde += f'<p>{zengin(metin, rel)}</p>'
+              yazi_html = zengin(metin, rel)
+              for dugme in dict.fromkeys(re.findall(r'<button type="button" class="kod"[^>]*>[^<]*</button>', yazi_html)):
+                  govde += f'<div class="davet"><span>Davet kodu (kopyalamak için dokun)</span>{dugme}</div>'
               if re.match(r'https?://', c.get('url', '')):
-                  govde += f'<a class="btn" href="{e(c["url"])}" target="_blank" rel="{rel}">Hemen katıl →</a>'
+                  govde += f'<a class="btn ana" href="{e(c["url"])}" target="_blank" rel="{rel}">Hemen katıl →</a>'
+              govde += f'<h3>Kampanya detayları</h3><p>{yazi_html}</p>'
               adres_tam = quote(S + yol, safe='')
               yazi = quote(c['title'], safe='')
               govde += '<h3>Arkadaşınla paylaş</h3>'
@@ -119,6 +122,9 @@ jobs:
               liste.append((yol, c['title']))
           govde = '<ul>' + ''.join(f'<li><a href="../{y}">{e(t)}</a></li>' for y, t in liste) + '</ul>'
           open('kampanya/index.html', 'w', encoding='utf-8').write(sayfa('kampanya/', 'Tüm kampanyalar', 'Güncel banka, borsa ve airdrop kampanyalarının listesi.', govde))
+          yok = sayfa('404.html', 'Bu kampanya artık burada değil', 'Güncel kampanyalara göz at.', '<p>Kampanya bitmiş ya da adresi değişmiş olabilir.</p><a class="btn ana" href="/">Ana sayfaya dön</a><h3>Güncel kampanyalar</h3>' + govde)
+          yok = yok.replace('"../', '"/').replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">')
+          open('404.html', 'w', encoding='utf-8').write(yok)
           urls = [S, S + 'kampanya/'] + [S + y for y, _ in liste]
           open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
           PY
@@ -129,7 +135,7 @@ jobs:
           [ -z "$(git status --porcelain)" ] && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add kampanya sitemap.xml
+          git add kampanya sitemap.xml 404.html
           git commit -m "SEO sayfalari guncellendi"
           git pull --rebase
           git push
